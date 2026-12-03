@@ -1,0 +1,16 @@
+{
+  "name": "ayurveda-news-bot",
+  "version": "1.0.0",
+  "description": "No-AI Automatic Ayurveda News & Vacancy Bot for Cloudflare D1",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js",
+    "seed": "node seed_sources.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.0",
+    "cheerio": "^1.0.0",
+"pdf-parse": "1.1.1",
+    "rss-parser": "^3.13.0"
+  }
+}
