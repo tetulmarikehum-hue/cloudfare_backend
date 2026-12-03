@@ -1,0 +1,63 @@
+name: Ayurveda News & Vacancy Bot
+
+on:
+  schedule:
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+    inputs:
+      clean_junk:
+        description: "Purane junk news delete karein (--clean-junk)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ayurveda-news-bot
+  cancel-in-progress: false
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - name: Install PDF and OCR tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-hin
+
+      - name: Check OCR installation
+        run: |
+          pdftoppm -v
+          tesseract --version
+          tesseract --list-langs
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Seed D1 sources
+        run: node seed_sources.js
+        env:
+          D1_API_URL: ${{ secrets.D1_API_URL }}
+          D1_API_TOKEN: ${{ secrets.D1_API_TOKEN }}
+
+      - name: Clean old junk news (only when checked)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.clean_junk == true }}
+        run: node bot.js --clean-junk
+        env:
+          D1_API_URL: ${{ secrets.D1_API_URL }}
+          D1_API_TOKEN: ${{ secrets.D1_API_TOKEN }}
+
+      - name: Run Ayurveda News & Vacancy Bot
+        run: node bot.js
+        env:
+          D1_API_URL: ${{ secrets.D1_API_URL }}
+          D1_API_TOKEN: ${{ secrets.D1_API_TOKEN }}
